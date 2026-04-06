@@ -25,4 +25,6 @@ export interface HabitWithStats extends Habit {
   lastEntryDate: string | null
   // For bad habits: days since last occurrence
   daysSince: number
+  // For good habits: was it logged today?
+  completedToday: boolean
 }

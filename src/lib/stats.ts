@@ -93,6 +93,11 @@ export function buildHabitWithStats(habit: Habit, entries: HabitEntry[]): HabitW
     (a, b) => parseISO(b.logged_at).getTime() - parseISO(a.logged_at).getTime()
   )
 
+  const today = format(startOfDay(new Date()), 'yyyy-MM-dd')
+  const completedToday = entries.some(
+    (e) => format(parseISO(e.logged_at), 'yyyy-MM-dd') === today
+  )
+
   if (habit.type === 'good') {
     return {
       ...habit,
@@ -102,16 +107,18 @@ export function buildHabitWithStats(habit: Habit, entries: HabitEntry[]): HabitW
       totalCount: entries.length,
       lastEntryDate: sortedEntries[0]?.logged_at ?? null,
       daysSince: daysSinceLastEntry(entries, habit.created_at),
+      completedToday,
     }
   } else {
     return {
       ...habit,
       entries: sortedEntries,
-      currentStreak: daysSinceLastEntry(entries, habit.created_at), // current abstinence run
+      currentStreak: daysSinceLastEntry(entries, habit.created_at),
       longestStreak: calculateAbstinenceStreak(entries, habit.created_at),
-      totalCount: entries.length, // total relapses
+      totalCount: entries.length,
       lastEntryDate: sortedEntries[0]?.logged_at ?? null,
       daysSince: daysSinceLastEntry(entries, habit.created_at),
+      completedToday: false,
     }
   }
 }
